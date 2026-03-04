@@ -37,6 +37,14 @@ typedef uint64_t ChannelHandle;
 typedef uint64_t ThreadHandle;
 #endif
 
+#ifndef THREAD_SERVICE_HANDLE_DEFINED
+#define THREAD_SERVICE_HANDLE_DEFINED
+/**
+ * @brief 线程服务句柄类型
+ */
+typedef uint64_t ThreadServiceHandle;
+#endif
+
 typedef enum {
     HCOMM_REDUCE_SUM = 0,    /**< sum */
     HCOMM_REDUCE_PROD = 1,   /**< prod */
@@ -253,7 +261,21 @@ extern int32_t HcommReadReduceOnThread(ThreadHandle thread, ChannelHandle channe
  * WARNING: experimental API, No compatibility is currently guaranteed for this API
  */
 extern int32_t HcommWriteNbi(ChannelHandle channel, void *dst, const void *src, uint64_t len);
- 
+
+/**
+ * @brief 单边写操作
+ * @param[in] thread 线程句柄
+ * @param[in] channel 通道句柄
+ * @param[out] dst 目标内存地址
+ * @param[in] src 源内存地址
+ * @param[in] len 数据长度（字节）
+ * @return int32_t 执行结果状态码
+ * @note 当前在A5上主要支持
+ * 
+ * WARNING: experimental API, No compatibility is currently guaranteed for this API
+ */
+extern int32_t HcommWriteNbiOnThread(ThreadHandle thread, ChannelHandle channel, void *dst, const void *src, uint64_t len);
+
 /**
  * @brief 带通知的单边写操作
  * @param[in] channel 通道句柄
@@ -268,6 +290,22 @@ extern int32_t HcommWriteNbi(ChannelHandle channel, void *dst, const void *src, 
  */
 extern int32_t HcommWriteWithNotifyNbi(ChannelHandle channel, void *dst, const void *src,
     uint64_t len, uint32_t remoteNotifyIdx);
+
+/**
+ * @brief 带通知的单边写操作
+ * @param[in] thread 线程句柄
+ * @param[in] channel 通道句柄
+ * @param[out] dst 目标内存地址
+ * @param[in] src 源内存地址
+ * @param[in] len 数据长度（字节）
+ * @param[in] notifyIdx 远端通知索引
+ * @return int32_t 执行结果状态码
+ * @note 当前在A5上主要支持
+ * 
+ * WARNING: experimental API, No compatibility is currently guaranteed for this API
+ */
+extern int32_t HcommWriteWithNotifyNbiOnThread(ThreadHandle thread, ChannelHandle channel, void *dst, const void *src,
+    uint64_t len, uint32_t remoteNotifyIdx);
  
 /**
  * @brief 单边读操作
@@ -280,6 +318,20 @@ extern int32_t HcommWriteWithNotifyNbi(ChannelHandle channel, void *dst, const v
  * WARNING: experimental API, No compatibility is currently guaranteed for this API
  */
 extern int32_t HcommReadNbi(ChannelHandle channel, void *dst, const void *src, uint64_t len);
+
+/**
+ * @brief 单边读操作
+ * @param[in] thread 线程句柄
+ * @param[in] channel 通道句柄
+ * @param[out] dst 目标内存地址
+ * @param[in] src 源内存地址
+ * @param[in] len 数据长度（字节）
+ * @return int32_t 执行结果状态码
+ * @note 当前在A5上主要支持
+ * 
+ * WARNING: experimental API, No compatibility is currently guaranteed for this API
+ */
+extern int32_t HcommReadNbiOnThread(ThreadHandle thread, ChannelHandle channel, void *dst, const void *src, uint64_t len);
 
 /** @} */  // 数据读写相关
 
@@ -439,6 +491,27 @@ extern int32_t HcommFlush();
  * WARNING: experimental API, No compatibility is currently guaranteed for this API
  */
 extern int32_t HcommChannelFence(ChannelHandle channel);
+
+/**
+ * @brief 通信通道级内存屏障操作
+ * @param[in] thread 线程句柄
+ * @param[in] channel 通道句柄
+ * @return int32_t 执行结果状态码
+ * @note 当前在A5上主要支持
+ * 
+ * WARNING: experimental API, No compatibility is currently guaranteed for this API
+ */
+extern int32_t HcommChannelFenceOnThread(ThreadHandle thread, ChannelHandle channel);
+
+/**
+ * @brief 在指定线程上发起一个服务执行请求（异步，调用成功仅表示请求已发送，不代表服务执行完成。需要和 HcommThreadNotifyWaitOnThread 配合使用）
+ * @param[in] threadHandle 线程句柄
+ * @param[in] serviceHandle 线程服务句柄
+ * @param[in] args 线程服务参数指针
+ * @param[in] argsSizeByte 线程服务参数结构体大小（字节）
+ * @return int32_t 执行结果状态码
+ */
+extern int32_t HcommRequestServiceOnThread(ThreadHandle threadHandle, ThreadServiceHandle serviceHandle, const void *args, uint64_t argsSizeByte);
 
 /** @} */  // 算子编程接口
 #ifdef __cplusplus
